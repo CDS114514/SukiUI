@@ -14,20 +14,35 @@ namespace SukiUI.Helpers
             Pool.Push(new SukiDialog());
             Pool.Push(new SukiDialog());
         }
-        
+
+        private static bool IsAttached(ISukiDialog dialog)
+            => dialog is Avalonia.Visual visual && visual.Parent != null;
+
         internal static ISukiDialog Get()
         {
-            var dialog = Pool.TryPop(out var item) ? item : new SukiDialog();
-            dialog.ResetToDefault();
-            return dialog;
+            while (Pool.TryPop(out var item))
+            {
+                if (IsAttached(item)) continue;
+
+                item.ResetToDefault();
+                return item;
+            }
+
+            return new SukiDialog();
         }
 
-        internal static void Return(ISukiDialog dialog) => Pool.Push(dialog);
+        internal static void Return(ISukiDialog dialog)
+        {
+            if (IsAttached(dialog)) return;
+
+            Pool.Push(dialog);
+        }
 
         internal static void Return(IEnumerable<ISukiDialog> dialogs)
         {
             foreach (var dialog in dialogs)
             {
+                if (IsAttached(dialog)) continue;
                 Pool.Push(dialog);
             }
         }

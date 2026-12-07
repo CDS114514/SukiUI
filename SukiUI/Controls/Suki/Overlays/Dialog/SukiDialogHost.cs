@@ -148,6 +148,7 @@ namespace SukiUI.Controls
             _anim.Stop();
             DetachTemplateEvents();
             DetachManagerEvents();
+            Dialog = null;
             base.OnDetachedFromLogicalTree(e);
         }
 
